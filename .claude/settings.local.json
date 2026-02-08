@@ -1,0 +1,15 @@
+{
+  "permissions": {
+    "allow": [
+      "Bash(/Users/scottgartenberg/news-app/backend/.env << 'EOF'\n# Anthropic Claude API Key\nANTHROPIC_API_KEY=\n\n# Server Configuration\nPORT=3000\nNODE_ENV=development\n\n# Cache Configuration \\(in hours\\)\nCACHE_DURATION=12\nEOF)",
+      "Bash(npx expo start:*)",
+      "Bash(npm install:*)",
+      "Bash(npx expo install:*)",
+      "Bash(curl:*)",
+      "Bash(lsof:*)",
+      "Bash(npm start)",
+      "Bash(git init:*)",
+      "Bash(git add:*)"
+    ]
+  }
+}
