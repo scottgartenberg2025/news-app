@@ -1,5 +1,6 @@
 const Anthropic = require('@anthropic-ai/sdk');
 const { CATEGORY_DESCRIPTIONS } = require('./sources');
+const { getCurationPrompt } = require('./preferences');
 
 const anthropic = new Anthropic({
   apiKey: process.env.ANTHROPIC_API_KEY,
@@ -22,31 +23,16 @@ async function curateArticle(category, articles) {
     throw new Error(`No articles available for category: ${category}`);
   }
 
-  const categoryDesc = CATEGORY_DESCRIPTIONS[category];
   const formattedArticles = formatArticlesForPrompt(articles);
 
-  const prompt = `You are an expert news curator specializing in ${categoryDesc}.
-
-Task: Select THE ONE best must-read article from today's options.
-
-Criteria:
-- High quality writing and analysis
-- Timely and relevant to ${categoryDesc}
-- Non-paywalled and accessible
-- Authoritative source
-- Actionable insights or important information
-- Interesting and engaging content
-
-Articles:
-${formattedArticles}
-
-Return ONLY the article number (1-${articles.length}) of the best choice. Just the number, nothing else.`;
+  // Get personalized curation prompt based on user preferences
+  const prompt = getCurationPrompt(category, formattedArticles);
 
   try {
-    console.log(`Curating article for ${category} from ${articles.length} options...`);
+    console.log(`Curating article for ${category} from ${articles.length} options using personalized preferences...`);
 
     const message = await anthropic.messages.create({
-      model: 'claude-haiku-4-5-20251001', // Using Haiku for cost efficiency
+      model: 'claude-sonnet-4-5-20250929', // Using Sonnet for better preference matching
       max_tokens: 10,
       messages: [
         {
@@ -65,7 +51,7 @@ Return ONLY the article number (1-${articles.length}) of the best choice. Just t
     }
 
     const selectedArticle = articles[articleNumber - 1];
-    console.log(`Selected article ${articleNumber} for ${category}: ${selectedArticle.title}`);
+    console.log(`✓ Selected article ${articleNumber} for ${category}: ${selectedArticle.title}`);
 
     return selectedArticle;
   } catch (error) {
